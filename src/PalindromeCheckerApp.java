@@ -1,76 +1,40 @@
-public class UseCase8PalindromeCheckerApp {
+// File: UseCase9PalindromeCheckerApp.java
 
-    // Node class for singly linked list
-    static class Node {
-        char data;
-        Node next;
+import java.util.Scanner;
 
-        Node(char data) {
-            this.data = data;
-            this.next = null;
+public class PalindromeCheckerApp {
+
+    // Recursive method to check palindrome
+    public static boolean isPalindrome(String str, int start, int end) {
+        // Base condition: if start >= end, it's a palindrome
+        if (start >= end) {
+            return true;
         }
+        // If mismatch found, not a palindrome
+        if (str.charAt(start) != str.charAt(end)) {
+            return false;
+        }
+        // Recursive call: move inward
+        return isPalindrome(str, start + 1, end - 1);
     }
 
     public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
 
-        String word = "madam";
+        System.out.print("Enter a string to check palindrome: ");
+        String input = sc.nextLine();
 
-        // Convert string to linked list
-        Node head = null;
-        Node tail = null;
+        // Remove spaces and convert to lowercase for uniformity
+        String cleaned = input.replaceAll("\\s+", "").toLowerCase();
 
-        for (int i = 0; i < word.length(); i++) {
-            Node newNode = new Node(word.charAt(i));
+        boolean result = isPalindrome(cleaned, 0, cleaned.length() - 1);
 
-            if (head == null) {
-                head = newNode;
-                tail = newNode;
-            } else {
-                tail.next = newNode;
-                tail = newNode;
-            }
-        }
-
-        // Find middle using fast and slow pointer
-        Node slow = head;
-        Node fast = head;
-
-        while (fast != null && fast.next != null) {
-            slow = slow.next;
-            fast = fast.next.next;
-        }
-
-        // Reverse second half
-        Node prev = null;
-        Node current = slow;
-
-        while (current != null) {
-            Node next = current.next;
-            current.next = prev;
-            prev = current;
-            current = next;
-        }
-
-        // Compare first half and reversed second half
-        Node firstHalf = head;
-        Node secondHalf = prev;
-
-        boolean isPalindrome = true;
-
-        while (secondHalf != null) {
-            if (firstHalf.data != secondHalf.data) {
-                isPalindrome = false;
-                break;
-            }
-            firstHalf = firstHalf.next;
-            secondHalf = secondHalf.next;
-        }
-
-        // Print result
-        if (isPalindrome) {
-            System.out.println(word + " is a Palindrome.");
+        if (result) {
+            System.out.println("\"" + input + "\" is a palindrome.");
         } else {
-            System.out.println(word + " is not a Palindrome.");
+            System.out.println("\"" + input + "\" is NOT a palindrome.");
         }
+
+        sc.close();
     }
 }
