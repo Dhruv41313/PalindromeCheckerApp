@@ -1,46 +1,90 @@
-// File: UseCase11PalindromeCheckerApp.java
+// File: UseCase12PalindromeCheckerApp.java
 
-import java.util.Scanner;
+import java.util.*;
 
-// Encapsulated PalindromeChecker class
-class PalindromeChecker {
+// Strategy interface
+interface PalindromeStrategy {
+    boolean checkPalindrome(String input);
+}
 
-    // Public method to expose palindrome checking
+// Concrete strategy using Stack
+class StackStrategy implements PalindromeStrategy {
+    @Override
     public boolean checkPalindrome(String input) {
-        // Preprocess: remove non-alphanumeric characters and normalize case
         String cleaned = input.replaceAll("[^a-zA-Z0-9]", "").toLowerCase();
+        Stack<Character> stack = new Stack<>();
 
-        // Delegate to recursive helper
-        return isPalindrome(cleaned, 0, cleaned.length() - 1);
-    }
+        for (char c : cleaned.toCharArray()) {
+            stack.push(c);
+        }
 
-    // Private recursive helper method
-    private boolean isPalindrome(String str, int start, int end) {
-        if (start >= end) {
-            return true; // Base condition
+        StringBuilder reversed = new StringBuilder();
+        while (!stack.isEmpty()) {
+            reversed.append(stack.pop());
         }
-        if (str.charAt(start) != str.charAt(end)) {
-            return false; // Mismatch
-        }
-        return isPalindrome(str, start + 1, end - 1); // Recursive call
+
+        return cleaned.equals(reversed.toString());
     }
 }
 
-public class UseCase11PalindromeCheckerApp {
+// Concrete strategy using Deque
+class DequeStrategy implements PalindromeStrategy {
+    @Override
+    public boolean checkPalindrome(String input) {
+        String cleaned = input.replaceAll("[^a-zA-Z0-9]", "").toLowerCase();
+        Deque<Character> deque = new ArrayDeque<>();
+
+        for (char c : cleaned.toCharArray()) {
+            deque.addLast(c);
+        }
+
+        while (deque.size() > 1) {
+            if (deque.removeFirst() != deque.removeLast()) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+
+// Context class that uses a strategy
+class PalindromeChecker {
+    private PalindromeStrategy strategy;
+
+    // Inject strategy at runtime
+    public PalindromeChecker(PalindromeStrategy strategy) {
+        this.strategy = strategy;
+    }
+
+    public boolean check(String input) {
+        return strategy.checkPalindrome(input);
+    }
+}
+
+public class PalindromeCheckerApp {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
 
         System.out.print("Enter a string to check palindrome: ");
         String input = sc.nextLine();
 
-        // Use the PalindromeChecker service class
-        PalindromeChecker checker = new PalindromeChecker();
-        boolean result = checker.checkPalindrome(input);
+        System.out.println("Choose strategy: 1. Stack  2. Deque");
+        int choice = sc.nextInt();
+
+        PalindromeChecker checker;
+
+        if (choice == 1) {
+            checker = new PalindromeChecker(new StackStrategy());
+        } else {
+            checker = new PalindromeChecker(new DequeStrategy());
+        }
+
+        boolean result = checker.check(input);
 
         if (result) {
-            System.out.println("\"" + input + "\" is a palindrome (OOP encapsulated check).");
+            System.out.println("\"" + input + "\" is a palindrome (Strategy Pattern).");
         } else {
-            System.out.println("\"" + input + "\" is NOT a palindrome (OOP encapsulated check).");
+            System.out.println("\"" + input + "\" is NOT a palindrome (Strategy Pattern).");
         }
 
         sc.close();
