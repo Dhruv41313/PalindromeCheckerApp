@@ -1,18 +1,23 @@
-// Class acting as container for Palindrome Checker application
-public class UseCase1PalindromeCheckerApp {
-    // Main method - entry point of the Java program
+public class PalindromeCheckerApp {
+
     public static void main(String[] args) {
 
-        // Display application name
-        System.out.println("      PALINDROME CHECKER APP      ");
+        // Original string
+        String original = "madam";
 
-        // Display application version
-        System.out.println("Version: 1.0");
+        // Variable to store reversed string
+        String reversed = "";
 
-        // Welcome message
-        System.out.println("Welcome to the Palindrome Checker Application!");
+        // Reverse the string using for loop
+        for (int i = original.length() - 1; i >= 0; i--) {
+            reversed = reversed + original.charAt(i);
+        }
 
-        // Inform next step
-        System.out.println("The program will continue to the next use case...");
+        // Compare original and reversed string
+        if (original.equals(reversed)) {
+            System.out.println(original + " is a Palindrome.");
+        } else {
+            System.out.println(original + " is not a Palindrome.");
+        }
     }
 }
