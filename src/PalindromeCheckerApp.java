@@ -1,4 +1,4 @@
-// File: UseCase9PalindromeCheckerApp.java
+// File: UseCase10PalindromeCheckerApp.java
 
 import java.util.Scanner;
 
@@ -24,15 +24,17 @@ public class PalindromeCheckerApp {
         System.out.print("Enter a string to check palindrome: ");
         String input = sc.nextLine();
 
-        // Remove spaces and convert to lowercase for uniformity
-        String cleaned = input.replaceAll("\\s+", "").toLowerCase();
+        // 🔑 String preprocessing:
+        // 1. Remove all non-alphanumeric characters (spaces, punctuation)
+        // 2. Convert to lowercase
+        String cleaned = input.replaceAll("[^a-zA-Z0-9]", "").toLowerCase();
 
         boolean result = isPalindrome(cleaned, 0, cleaned.length() - 1);
 
         if (result) {
-            System.out.println("\"" + input + "\" is a palindrome.");
+            System.out.println("\"" + input + "\" is a palindrome (ignoring case and spaces).");
         } else {
-            System.out.println("\"" + input + "\" is NOT a palindrome.");
+            System.out.println("\"" + input + "\" is NOT a palindrome (ignoring case and spaces).");
         }
 
         sc.close();
