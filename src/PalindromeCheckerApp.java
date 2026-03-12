@@ -1,43 +1,44 @@
-// File: UseCase12PalindromeCheckerApp.java
+// File: UseCase13PalindromeCheckerApp.java
 
 import java.util.*;
 
-// Strategy interface
+// Common interface
 interface PalindromeStrategy {
     boolean checkPalindrome(String input);
+    String getName();
 }
 
-// Concrete strategy using Stack
+// Stack-based strategy
 class StackStrategy implements PalindromeStrategy {
     @Override
     public boolean checkPalindrome(String input) {
         String cleaned = input.replaceAll("[^a-zA-Z0-9]", "").toLowerCase();
         Stack<Character> stack = new Stack<>();
-
         for (char c : cleaned.toCharArray()) {
             stack.push(c);
         }
-
         StringBuilder reversed = new StringBuilder();
         while (!stack.isEmpty()) {
             reversed.append(stack.pop());
         }
-
         return cleaned.equals(reversed.toString());
+    }
+
+    @Override
+    public String getName() {
+        return "Stack Strategy";
     }
 }
 
-// Concrete strategy using Deque
+// Deque-based strategy
 class DequeStrategy implements PalindromeStrategy {
     @Override
     public boolean checkPalindrome(String input) {
         String cleaned = input.replaceAll("[^a-zA-Z0-9]", "").toLowerCase();
         Deque<Character> deque = new ArrayDeque<>();
-
         for (char c : cleaned.toCharArray()) {
             deque.addLast(c);
         }
-
         while (deque.size() > 1) {
             if (deque.removeFirst() != deque.removeLast()) {
                 return false;
@@ -45,46 +46,58 @@ class DequeStrategy implements PalindromeStrategy {
         }
         return true;
     }
-}
 
-// Context class that uses a strategy
-class PalindromeChecker {
-    private PalindromeStrategy strategy;
-
-    // Inject strategy at runtime
-    public PalindromeChecker(PalindromeStrategy strategy) {
-        this.strategy = strategy;
-    }
-
-    public boolean check(String input) {
-        return strategy.checkPalindrome(input);
+    @Override
+    public String getName() {
+        return "Deque Strategy";
     }
 }
 
-public class PalindromeCheckerApp {
+// Recursive strategy
+class RecursiveStrategy implements PalindromeStrategy {
+    @Override
+    public boolean checkPalindrome(String input) {
+        String cleaned = input.replaceAll("[^a-zA-Z0-9]", "").toLowerCase();
+        return isPalindrome(cleaned, 0, cleaned.length() - 1);
+    }
+
+    private boolean isPalindrome(String str, int start, int end) {
+        if (start >= end) return true;
+        if (str.charAt(start) != str.charAt(end)) return false;
+        return isPalindrome(str, start + 1, end - 1);
+    }
+
+    @Override
+    public String getName() {
+        return "Recursive Strategy";
+    }
+}
+
+public class UseCase13PalindromeCheckerApp {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
 
         System.out.print("Enter a string to check palindrome: ");
         String input = sc.nextLine();
 
-        System.out.println("Choose strategy: 1. Stack  2. Deque");
-        int choice = sc.nextInt();
+        // List of strategies to compare
+        List<PalindromeStrategy> strategies = Arrays.asList(
+                new StackStrategy(),
+                new DequeStrategy(),
+                new RecursiveStrategy()
+        );
 
-        PalindromeChecker checker;
+        System.out.println("\nPerformance Comparison:");
+        for (PalindromeStrategy strategy : strategies) {
+            long startTime = System.nanoTime();
+            boolean result = strategy.checkPalindrome(input);
+            long endTime = System.nanoTime();
+            long duration = endTime - startTime;
 
-        if (choice == 1) {
-            checker = new PalindromeChecker(new StackStrategy());
-        } else {
-            checker = new PalindromeChecker(new DequeStrategy());
-        }
-
-        boolean result = checker.check(input);
-
-        if (result) {
-            System.out.println("\"" + input + "\" is a palindrome (Strategy Pattern).");
-        } else {
-            System.out.println("\"" + input + "\" is NOT a palindrome (Strategy Pattern).");
+            System.out.printf("%s -> Result: %s, Time: %d ns%n",
+                    strategy.getName(),
+                    result ? "Palindrome" : "Not Palindrome",
+                    duration);
         }
 
         sc.close();
